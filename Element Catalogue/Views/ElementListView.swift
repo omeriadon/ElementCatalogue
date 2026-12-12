@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct ElementsListView: View {
     @Environment(\.modelContext) private var modelContext
@@ -8,7 +8,7 @@ struct ElementsListView: View {
     @State private var selectedElement: ElementData? = nil
     @State private var showingClearBookmarksAlert = false
     @FocusState private var isSearchFocused: Bool
-    
+
     // Filter states
     @State private var selectedSortOption: SortOption = .atomicNumber
     @State private var selectedCategoryFilter: String? = nil
@@ -16,45 +16,45 @@ struct ElementsListView: View {
     @State private var selectedBlockFilter: String? = nil
     @State private var selectedPeriodFilter: Int? = nil
     @State private var selectedGroupFilter: Int? = nil
-    
+
     private var elements: [ElementData] {
         let searchResults = ElementService.shared.searchElements(query: searchText)
-        
+
         // Apply all filters
         let filteredResults = searchResults.filter { element in
             // Only include if passes ALL filters that are set
             (selectedCategoryFilter == nil || element.category == selectedCategoryFilter) &&
-            (selectedPhaseFilter == nil || element.phase == selectedPhaseFilter) &&
-            (selectedBlockFilter == nil || element.block == selectedBlockFilter) &&
-            (selectedPeriodFilter == nil || element.period == selectedPeriodFilter) &&
-            (selectedGroupFilter == nil || element.group == selectedGroupFilter)
+                (selectedPhaseFilter == nil || element.phase == selectedPhaseFilter) &&
+                (selectedBlockFilter == nil || element.block == selectedBlockFilter) &&
+                (selectedPeriodFilter == nil || element.period == selectedPeriodFilter) &&
+                (selectedGroupFilter == nil || element.group == selectedGroupFilter)
         }
-        
+
         // Apply sorting
         return selectedSortOption.sortElements(filteredResults)
     }
-    
+
     // Extraction functions for filter options
     private var uniqueCategories: [String] {
         Array(Set(ElementService.shared.getAllElements().map { $0.category })).sorted()
     }
-    
+
     private var uniquePhases: [String] {
         Array(Set(ElementService.shared.getAllElements().map { $0.phase })).sorted()
     }
-    
+
     private var uniqueBlocks: [String] {
         Array(Set(ElementService.shared.getAllElements().map { $0.block })).sorted()
     }
-    
+
     private var uniquePeriods: [Int] {
         Array(Set(ElementService.shared.getAllElements().map { $0.period })).sorted()
     }
-    
+
     private var uniqueGroups: [Int] {
         Array(Set(ElementService.shared.getAllElements().map { $0.group })).sorted()
     }
-    
+
     var body: some View {
         ZStack {
             VStack(spacing: 0) {
@@ -63,7 +63,7 @@ struct ElementsListView: View {
                     Image(systemName: "magnifyingglass")
                         .foregroundColor(.secondary)
                         .font(.system(size: 15))
-                    
+
                     TextField("Search elements", text: $searchText)
                         .textFieldStyle(.plain)
                         .font(.system(size: 15))
@@ -79,7 +79,7 @@ struct ElementsListView: View {
                                 selectedElement = elements.first
                             }
                         }
-                    
+
                     if !searchText.isEmpty {
                         Button(action: {
                             searchText = ""
@@ -94,7 +94,7 @@ struct ElementsListView: View {
                 .background(Color.accentColor.opacity(0.1))
                 .clipShape(RoundedRectangle(cornerRadius: 8))
                 .padding(12)
-                
+
                 // Sort and filter options bar
                 HStack {
                     // Sort menu
@@ -122,7 +122,7 @@ struct ElementsListView: View {
                     }
                     .buttonStyle(.bordered)
                     .buttonBorderShape(.capsule)
-                    
+
                     // Filter menu
                     Menu {
                         Section(header: Text("General")) {
@@ -132,7 +132,7 @@ struct ElementsListView: View {
                                 Label("Reset All Filters", systemImage: "arrow.counterclockwise")
                             }
                         }
-                        
+
                         Section(header: Text("Categories")) {
                             ForEach(uniqueCategories, id: \.self) { category in
                                 Button(action: {
@@ -147,7 +147,7 @@ struct ElementsListView: View {
                                 }
                             }
                         }
-                        
+
                         Section(header: Text("Phase")) {
                             ForEach(uniquePhases, id: \.self) { phase in
                                 Button(action: {
@@ -162,7 +162,7 @@ struct ElementsListView: View {
                                 }
                             }
                         }
-                        
+
                         Section(header: Text("Block")) {
                             ForEach(uniqueBlocks, id: \.self) { block in
                                 Button(action: {
@@ -177,7 +177,7 @@ struct ElementsListView: View {
                                 }
                             }
                         }
-                        
+
                         Section(header: Text("Period")) {
                             ForEach(uniquePeriods, id: \.self) { period in
                                 Button(action: {
@@ -192,7 +192,7 @@ struct ElementsListView: View {
                                 }
                             }
                         }
-                        
+
                         Section(header: Text("Group")) {
                             ForEach(uniqueGroups, id: \.self) { group in
                                 Button(action: {
@@ -214,7 +214,7 @@ struct ElementsListView: View {
                     }
                     .buttonStyle(.bordered)
                     .buttonBorderShape(.capsule)
-                    
+
                     // Reset button
                     Button(action: resetAllFilters) {
                         Label("Reset", systemImage: "arrow.counterclockwise")
@@ -224,22 +224,23 @@ struct ElementsListView: View {
                     .buttonStyle(.bordered)
                     .buttonBorderShape(.capsule)
                     .disabled(selectedSortOption == .atomicNumber && selectedCategoryFilter == nil &&
-                             selectedPhaseFilter == nil && selectedBlockFilter == nil &&
-                             selectedPeriodFilter == nil && selectedGroupFilter == nil)
+                        selectedPhaseFilter == nil && selectedBlockFilter == nil &&
+                        selectedPeriodFilter == nil && selectedGroupFilter == nil)
                 }
                 .padding(.horizontal)
                 .padding(.bottom, 8)
-                
+
                 // Filter badges - keep these for clarity
-                if selectedCategoryFilter != nil || selectedPhaseFilter != nil || 
-                   selectedBlockFilter != nil || selectedPeriodFilter != nil || 
-                   selectedGroupFilter != nil || selectedSortOption != .atomicNumber {
-                    
+                if selectedCategoryFilter != nil || selectedPhaseFilter != nil ||
+                    selectedBlockFilter != nil || selectedPeriodFilter != nil ||
+                    selectedGroupFilter != nil || selectedSortOption != .atomicNumber
+                {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
-                            if selectedCategoryFilter != nil || selectedPhaseFilter != nil || 
-                               selectedBlockFilter != nil || selectedPeriodFilter != nil || 
-                               selectedGroupFilter != nil || selectedSortOption != .atomicNumber {
+                            if selectedCategoryFilter != nil || selectedPhaseFilter != nil ||
+                                selectedBlockFilter != nil || selectedPeriodFilter != nil ||
+                                selectedGroupFilter != nil || selectedSortOption != .atomicNumber
+                            {
                                 Button(action: resetAllFilters) {
                                     Label("Reset All", systemImage: "arrow.counterclockwise")
                                         .font(.caption)
@@ -250,37 +251,37 @@ struct ElementsListView: View {
                                 }
                                 .buttonStyle(.plain)
                             }
-                            
+
                             if let category = selectedCategoryFilter {
                                 FilterBadge(text: category, icon: "atom") {
                                     selectedCategoryFilter = nil
                                 }
                             }
-                            
+
                             if let phase = selectedPhaseFilter {
                                 FilterBadge(text: phase, icon: "thermometer") {
                                     selectedPhaseFilter = nil
                                 }
                             }
-                            
+
                             if let block = selectedBlockFilter {
                                 FilterBadge(text: "Block \(block)", icon: "cube") {
                                     selectedBlockFilter = nil
                                 }
                             }
-                            
+
                             if let period = selectedPeriodFilter {
                                 FilterBadge(text: "Period \(period)", icon: "arrow.left.and.right") {
                                     selectedPeriodFilter = nil
                                 }
                             }
-                            
+
                             if let group = selectedGroupFilter {
                                 FilterBadge(text: "Group \(group)", icon: "arrow.up.and.down") {
                                     selectedGroupFilter = nil
                                 }
                             }
-                            
+
                             if selectedSortOption != .atomicNumber {
                                 FilterBadge(text: "Sort: \(selectedSortOption.rawValue)", icon: "arrow.up.arrow.down") {
                                     selectedSortOption = .atomicNumber
@@ -291,7 +292,7 @@ struct ElementsListView: View {
                         .padding(.bottom, 4)
                     }
                 }
-                
+
                 // Elements list
                 List {
                     // Bookmarked elements section
@@ -312,7 +313,7 @@ struct ElementsListView: View {
                             }
                         }
                     }
-                    
+
                     // All elements section
                     Section("All Elements (\(elements.count))") {
                         ForEach(elements) { element in
@@ -331,15 +332,15 @@ struct ElementsListView: View {
                 .listStyle(.sidebar)
             }
             .blur(radius: selectedElement != nil ? 10 : 0)
-            
+
             // Use the same ElementPopupView as the periodic table view
             if let element = selectedElement {
                 ElementPopupView(
                     element: element,
-                    onClose: { 
+                    onClose: {
                         withAnimation(.easeOut(duration: 0.15)) {
                             selectedElement = nil
-                            isSearchFocused = true 
+                            isSearchFocused = true
                         }
                     },
                     onToggleBookmark: { toggleBookmark(element) },
@@ -360,7 +361,7 @@ struct ElementsListView: View {
                 .disabled(bookmarks.isEmpty)
                 .help("Clear All Bookmarks")
             }
-            
+
             // If detail view is showing, add back button
             if selectedElement != nil {
                 ToolbarItem(placement: .automatic) {
@@ -395,7 +396,7 @@ struct ElementsListView: View {
             Text("Are you sure you want to remove all bookmarked elements?")
         }
     }
-    
+
     private func resetAllFilters() {
         selectedCategoryFilter = nil
         selectedPhaseFilter = nil
@@ -404,18 +405,18 @@ struct ElementsListView: View {
         selectedGroupFilter = nil
         selectedSortOption = .atomicNumber
     }
-    
+
     private func isBookmarked(_ element: ElementData) -> Bool {
         bookmarks.contains { $0.elementNumber == element.number }
     }
-    
+
     private func clearAllBookmarks() {
         for bookmark in bookmarks {
             modelContext.delete(bookmark)
         }
         try? modelContext.save()
     }
-    
+
     private func toggleBookmark(_ element: ElementData) {
         if let existingBookmark = bookmarks.first(where: { $0.elementNumber == element.number }) {
             modelContext.delete(existingBookmark)
@@ -432,15 +433,15 @@ struct FilterBadge: View {
     let text: String
     let icon: String
     let onRemove: () -> Void
-    
+
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: icon)
                 .font(.caption2)
-            
+
             Text(text)
                 .font(.caption)
-            
+
             Button(action: onRemove) {
                 Image(systemName: "xmark.circle.fill")
                     .font(.caption2)

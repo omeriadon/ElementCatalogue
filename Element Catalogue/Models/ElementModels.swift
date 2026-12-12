@@ -17,8 +17,8 @@ struct ElementData: Codable, Identifiable, Hashable {
     let group: Int
     let phase: String
     let source: String
-    let bohr_model_image: String?  // Changed to optional
-    let bohr_model_3d: String?     // Changed to optional
+    let bohr_model_image: String? // Changed to optional
+    let bohr_model_3d: String? // Changed to optional
     let spectral_img: String?
     let summary: String
     let symbol: String
@@ -35,7 +35,7 @@ struct ElementData: Codable, Identifiable, Hashable {
     let cpk_hex: String?
     let image: ElementImage?
     let block: String
-    
+
     enum CodingKeys: String, CodingKey {
         case name, appearance, atomic_mass, boil, category, density, discovered_by, melt, molar_heat
         case named_by, number, period, group, phase, source, bohr_model_image, bohr_model_3d, spectral_img

@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 /// Main container view for the periodic table functionality
 struct PeriodicTableView: View {
@@ -9,26 +9,26 @@ struct PeriodicTableView: View {
     @State private var useSimpleRenderer = true
     @State private var isFloating = false
     @State private var floatingWindow: NSWindow?
-    
+
     // Grid constants
     private let gridSpacing: CGFloat = 2
     private let cellSize: CGFloat = 50
-    
+
     // Pre-filter elements for better performance
     private let elements = ElementService.shared.getAllElements()
-    
+
     private var mainElements: [ElementData] {
         elements.filter { $0.ypos <= 7 && $0.xpos <= 18 }
     }
-    
+
     private var lanthanides: [ElementData] {
         elements.filter { $0.category == "lanthanide" }
     }
-    
+
     private var actinides: [ElementData] {
         elements.filter { $0.category == "actinide" }
     }
-    
+
     var body: some View {
         ZStack {
             VStack(spacing: 0) {
@@ -41,23 +41,23 @@ struct PeriodicTableView: View {
                             // Empty corner cell
                             Text("")
                                 .frame(width: 30, height: 30)
-                            
+
                             // Group numbers
-                            ForEach(1...18, id: \.self) { group in
+                            ForEach(1 ... 18, id: \.self) { group in
                                 Text("\(group)")
                                     .font(.system(size: 10))
                                     .frame(width: cellSize, height: 30)
                             }
                         }
-                        
+
                         HStack(spacing: 0) {
                             // Period numbers along left side - fix vertical alignment
                             VStack(spacing: 0) {
-                                ForEach(1...7, id: \.self) { period in
+                                ForEach(1 ... 7, id: \.self) { period in
                                     Text("\(period)")
                                         .font(.system(size: 10))
                                         .frame(width: 30, height: cellSize)
-                                        .offset(y: -cellSize/2) // Align correctly with cells
+                                        .offset(y: -cellSize / 2) // Align correctly with cells
                                 }
                                 // Extra rows for lanthanides/actinides
                                 Text("")
@@ -65,17 +65,17 @@ struct PeriodicTableView: View {
                                 Text("")
                                     .frame(width: 30, height: cellSize)
                             }
-                            
+
                             // Main periodic table grid
                             if useSimpleRenderer {
                                 // Simple grid layout using GeometryReader
-                                GeometryReader { geometry in
+                                GeometryReader { _ in
                                     ZStack {
-                                        // Layout each element directly 
+                                        // Layout each element directly
                                         ForEach(mainElements) { element in
                                             elementButton(for: element)
                                         }
-                                        
+
                                         // Lanthanides and actinides
                                         ForEach(lanthanides) { element in
                                             elementButton(for: element, offset: CGPoint(
@@ -83,7 +83,7 @@ struct PeriodicTableView: View {
                                                 y: 8 * cellSize
                                             ))
                                         }
-                                        
+
                                         ForEach(actinides) { element in
                                             elementButton(for: element, offset: CGPoint(
                                                 x: CGFloat(element.number - 89) * cellSize + 2 * cellSize,
@@ -95,10 +95,10 @@ struct PeriodicTableView: View {
                                 .frame(width: 18 * cellSize, height: 10 * cellSize)
                             } else {
                                 PeriodicTableContentView(
-                                    gridSpacing: gridSpacing, 
-                                    cellSize: cellSize, 
-                                    mainElements: mainElements, 
-                                    lanthanides: lanthanides, 
+                                    gridSpacing: gridSpacing,
+                                    cellSize: cellSize,
+                                    mainElements: mainElements,
+                                    lanthanides: lanthanides,
                                     actinides: actinides,
                                     isBookmarked: isBookmarked,
                                     onElementTap: { element in
@@ -113,18 +113,18 @@ struct PeriodicTableView: View {
                 }
             }
             .blur(radius: selectedElement != nil ? 6 : 0)
-            
+
             if selectedElement != nil {
                 Color.black.opacity(0.3)
                     .ignoresSafeArea()
                     .transition(.opacity)
             }
-            
+
             // Element popup with consistent animations
             if let element = selectedElement {
                 ElementPopupView(
                     element: element,
-                    onClose: { 
+                    onClose: {
                         withAnimation(.easeOut(duration: 0.15)) {
                             selectedElement = nil
                         }
@@ -157,7 +157,7 @@ struct PeriodicTableView: View {
                 .disabled(bookmarks.isEmpty)
                 .help("Clear All Bookmarks")
             }
-            
+
             // Remove floating window button - it's unnecessary now that all windows float
         }
         .onKeyPress(.escape) {
@@ -177,11 +177,11 @@ struct PeriodicTableView: View {
             closeFloatingWindow()
         }
     }
-    
+
     private func elementButton(for element: ElementData, offset: CGPoint? = nil) -> some View {
         let xPos = offset?.x ?? CGFloat(element.xpos - 1) * cellSize
         let yPos = offset?.y ?? CGFloat(element.ypos - 1) * cellSize
-        
+
         return Button(action: {
             withAnimation(.easeInOut(duration: 0.2)) {
                 selectedElement = element
@@ -194,12 +194,12 @@ struct PeriodicTableView: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.top, 1)
                     .padding(.trailing, 2)
-                
+
                 // Element symbol - make bigger
                 Text(element.symbol)
                     .font(.system(size: 20, weight: .bold)) // Increased from 14 to 20
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                
+
                 // Remove element name at bottom
             }
             .foregroundColor(.white)
@@ -218,11 +218,11 @@ struct PeriodicTableView: View {
             )
         }
         .buttonStyle(.plain)
-        .position(x: xPos + cellSize/2, y: yPos + cellSize/2)
+        .position(x: xPos + cellSize / 2, y: yPos + cellSize / 2)
     }
-    
+
     // MARK: - Floating Window
-    
+
     private func openFloatingWindow() {
         // Create a detached window
         let window = NSWindow(
@@ -231,30 +231,30 @@ struct PeriodicTableView: View {
             backing: .buffered,
             defer: false
         )
-        
+
         // Create a ContentView specifically for the floating window
         let contentView = PeriodicTableView()
             .environment(\.modelContext, modelContext)
-        
+
         // Set the window content
         window.contentViewController = NSHostingController(rootView: contentView)
-        
+
         // Configure and show the window
         window.title = "Periodic Table (Floating)"
         window.setFrameAutosaveName("PeriodicTableWindow")
         window.center()
-        
+
         // Configure as floating window
         window.level = .floating
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         window.isMovableByWindowBackground = true
-        
+
         window.makeKeyAndOrderFront(nil)
-        
+
         // Store the window reference and update state
-        self.floatingWindow = window
-        self.isFloating = true
-        
+        floatingWindow = window
+        isFloating = true
+
         // Implement window close notification listener
         NotificationCenter.default.addObserver(
             forName: NSWindow.willCloseNotification,
@@ -265,19 +265,19 @@ struct PeriodicTableView: View {
             self.floatingWindow = nil
         }
     }
-    
+
     private func closeFloatingWindow() {
         floatingWindow?.close()
         floatingWindow = nil
         isFloating = false
     }
-    
+
     // MARK: - Bookmark Management
-    
+
     private func isBookmarked(_ element: ElementData) -> Bool {
         bookmarks.contains { $0.elementNumber == element.number }
     }
-    
+
     private func toggleBookmark(_ element: ElementData) {
         if let existingBookmark = bookmarks.first(where: { $0.elementNumber == element.number }) {
             modelContext.delete(existingBookmark)
@@ -287,7 +287,7 @@ struct PeriodicTableView: View {
         }
         try? modelContext.save()
     }
-    
+
     private func clearAllBookmarks() {
         for bookmark in bookmarks {
             modelContext.delete(bookmark)

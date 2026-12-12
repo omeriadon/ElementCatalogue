@@ -1,41 +1,41 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct ElementDetailView: View {
     let element: ElementData
     @Environment(\.modelContext) private var modelContext
     @Query private var bookmarks: [BookmarkedElement]
-    
+
     // Add a state variable to track image load attempts
     @State private var imageLoadAttempt = 0
-    
+
     // Add fallback URLs to try in sequence
     private func getImageURLs(for element: ElementData) -> [URL?] {
         let nameForURL = element.name.lowercased().replacingOccurrences(of: " ", with: "-")
-        
+
         // Start with the URL from the JSON if available
         var urls: [URL?] = []
-        
+
         if let image = element.image, !image.url.isEmpty {
             urls.append(URL(string: image.url))
         }
-        
+
         // Add various fallback URLs
         urls.append(URL(string: "https://images-of-elements.com/\(nameForURL).jpg"))
         urls.append(URL(string: "https://images-of-elements.com/\(element.symbol.lowercased()).jpg"))
         urls.append(URL(string: "https://en.wikipedia.org/wiki/\(element.name)#/media/File:\(nameForURL).jpg"))
-        
+
         return urls
     }
-    
+
     private var isBookmarked: Bool {
         bookmarks.contains { $0.elementNumber == element.number }
     }
-    
+
     private var elementColor: Color {
         ElementColors.colorForCategory(element.category)
     }
-    
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -47,23 +47,23 @@ struct ElementDetailView: View {
                                 .fill(elementColor)
                                 .frame(width: 80, height: 80)
                                 .shadow(radius: 2)
-                            
+
                             Text(element.symbol)
                                 .font(.system(size: 40, weight: .bold))
                                 .foregroundColor(.white)
                         }
-                        
+
                         Text(element.name)
                             .font(.title)
                             .fontWeight(.semibold)
                             .foregroundColor(elementColor)
-                        
+
                         Text("Atomic Number: \(element.number)")
                             .font(.headline)
                     }
-                    
+
                     Spacer()
-                    
+
                     // Bookmark button
                     Button(action: toggleBookmark) {
                         Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
@@ -73,7 +73,7 @@ struct ElementDetailView: View {
                     .buttonStyle(.borderless)
                 }
                 .padding(.bottom, 8)
-                
+
                 // Basic information
                 InfoSectionView(title: "Basic Information", color: elementColor) {
                     InfoRowView(label: "Category", value: element.category)
@@ -86,7 +86,7 @@ struct ElementDetailView: View {
                     InfoRowView(label: "Period", value: "\(element.period)")
                     InfoRowView(label: "Group", value: "\(element.group)")
                 }
-                
+
                 // Physical properties
                 InfoSectionView(title: "Physical Properties", color: elementColor) {
                     if let density = element.density {
@@ -102,7 +102,7 @@ struct ElementDetailView: View {
                         InfoRowView(label: "Molar Heat", value: "\(molar_heat) J/(mol·K)")
                     }
                 }
-                
+
                 // Electronic properties
                 InfoSectionView(title: "Electronic Properties", color: elementColor) {
                     InfoRowView(label: "Electron Configuration", value: element.electron_configuration)
@@ -115,7 +115,7 @@ struct ElementDetailView: View {
                     }
                     InfoRowView(label: "Shells", value: element.shells.map { "\($0)" }.joined(separator: ", "))
                 }
-                
+
                 // Discovery information
                 InfoSectionView(title: "Discovery", color: elementColor) {
                     if let discoveredBy = element.discovered_by {
@@ -125,18 +125,18 @@ struct ElementDetailView: View {
                         InfoRowView(label: "Named By", value: namedBy)
                     }
                 }
-                
+
                 // Summary
                 InfoSectionView(title: "Summary", color: elementColor) {
                     Text(element.summary)
                         .font(.body)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                
+
                 // Image (if available)
                 InfoSectionView(title: "Image", color: elementColor) {
                     let imageURLs = getImageURLs(for: element)
-                    
+
                     if imageLoadAttempt < imageURLs.count, let imageUrl = imageURLs[imageLoadAttempt] {
                         AsyncImage(url: imageUrl) { phase in
                             switch phase {
@@ -147,7 +147,7 @@ struct ElementDetailView: View {
                                         // Log URL attempt for debugging
                                         print("Attempting to load image from: \(imageUrl)")
                                     }
-                            case .success(let image):
+                            case let .success(image):
                                 image
                                     .resizable()
                                     .aspectRatio(contentMode: .fit)
@@ -179,7 +179,7 @@ struct ElementDetailView: View {
                             RoundedRectangle(cornerRadius: 8)
                                 .fill(elementColor.opacity(0.2))
                                 .frame(height: 150)
-                            
+
                             VStack {
                                 Image(systemName: "photo")
                                     .font(.largeTitle)
@@ -189,7 +189,7 @@ struct ElementDetailView: View {
                             .foregroundColor(.secondary)
                         }
                     }
-                    
+
                     if let image = element.image, !image.attribution.isEmpty {
                         Text(image.attribution)
                             .font(.caption2)
@@ -198,21 +198,21 @@ struct ElementDetailView: View {
                             .padding(.top, 4)
                     }
                 }
-                
+
                 // Additional images section
                 if let bohrImage = element.bohr_model_image, !bohrImage.isEmpty {
                     Divider()
-                    
+
                     Text("Bohr Model")
                         .font(.headline)
                         .padding(.top, 8)
-                    
+
                     AsyncImage(url: URL(string: bohrImage)) { phase in
                         switch phase {
                         case .empty:
                             ProgressView()
                                 .frame(height: 150)
-                        case .success(let image):
+                        case let .success(image):
                             image
                                 .resizable()
                                 .aspectRatio(contentMode: .fit)
@@ -227,21 +227,21 @@ struct ElementDetailView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .center)
                 }
-                
+
                 // Spectral image if available
                 if let spectralImg = element.spectral_img, !spectralImg.isEmpty {
                     Divider()
-                    
+
                     Text("Spectral Image")
                         .font(.headline)
                         .padding(.top, 8)
-                    
+
                     AsyncImage(url: URL(string: spectralImg)) { phase in
                         switch phase {
                         case .empty:
                             ProgressView()
                                 .frame(height: 120)
-                        case .success(let image):
+                        case let .success(image):
                             image
                                 .resizable()
                                 .aspectRatio(contentMode: .fit)
@@ -260,7 +260,7 @@ struct ElementDetailView: View {
             .padding()
         }
     }
-    
+
     private func toggleBookmark() {
         if let existingBookmark = bookmarks.first(where: { $0.elementNumber == element.number }) {
             modelContext.delete(existingBookmark)

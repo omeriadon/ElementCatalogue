@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct ElementColors {
+enum ElementColors {
     static func colorForCategory(_ category: String) -> Color {
         switch category.lowercased() {
         case "alkali metal":
@@ -27,7 +27,7 @@ struct ElementColors {
             return Color.black
         }
     }
-    
+
     static func colorForElement(_ element: ElementData) -> Color {
         return colorForCategory(element.category)
     }

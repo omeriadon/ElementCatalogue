@@ -5,36 +5,36 @@ enum SortOption: String, CaseIterable, Identifiable {
     case atomicNumber = "Atomic Number"
     case name = "Element Name"
     case symbol = "Symbol"
-    
+
     // Physical properties
     case atomicMass = "Atomic Mass"
     case density = "Density"
     case meltingPoint = "Melting Point"
     case boilingPoint = "Boiling Point"
-    
+
     // Classification
     case category = "Category"
     case period = "Period"
     case group = "Group"
     case block = "Block (s, p, d, f)"
     case phase = "State (Solid/Liquid/Gas)"
-    
+
     // Historical
     case discoveryDate = "Discovery Date"
     case discoveredBy = "Discovered By"
-    
-    var id: String { self.rawValue }
-    
+
+    var id: String { rawValue }
+
     // Group sort options into sections
     static var sections: [(String, [SortOption])] {
         [
             ("Basic", [.atomicNumber, .name, .symbol]),
             ("Physical Properties", [.atomicMass, .density, .meltingPoint, .boilingPoint]),
             ("Classification", [.category, .period, .group, .block, .phase]),
-            ("Historical", [.discoveryDate, .discoveredBy])
+            ("Historical", [.discoveryDate, .discoveredBy]),
         ]
     }
-    
+
     func sortElements(_ elements: [ElementData]) -> [ElementData] {
         switch self {
         case .atomicNumber:
@@ -64,7 +64,7 @@ enum SortOption: String, CaseIterable, Identifiable {
             return elements.sorted(by: { $0.phase < $1.phase })
         case .discoveryDate, .discoveredBy:
             // Sort by discoverer name as an approximation of discovery date
-            return elements.sorted(by: { 
+            return elements.sorted(by: {
                 ($0.discovered_by ?? "") < ($1.discovered_by ?? "")
             })
         }

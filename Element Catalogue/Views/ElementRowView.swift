@@ -1,15 +1,15 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct ElementRowView: View {
     let element: ElementData
     @Query private var bookmarks: [BookmarkedElement]
     var onToggleBookmark: () -> Void
-    
+
     private var isBookmarked: Bool {
         bookmarks.contains { $0.elementNumber == element.number }
     }
-    
+
     var body: some View {
         HStack {
             // Element symbol with background
@@ -18,31 +18,31 @@ struct ElementRowView: View {
                     .fill(ElementColors.colorForElement(element))
                     .frame(width: 40, height: 40)
                     .shadow(radius: 1)
-                
+
                 Text(element.symbol)
                     .font(.system(size: 16, weight: .bold))
                     .foregroundColor(.white)
             }
-            
+
             // Element details
             VStack(alignment: .leading, spacing: 3) {
                 Text(element.name)
                     .font(.headline)
-                
+
                 Text("\(element.number) • \(element.category)")
                     .font(.subheadline)
                     .foregroundColor(.secondary)
             }
             .padding(.leading, 4)
-            
+
             Spacer()
-            
+
             // Bookmark button
             Button(action: onToggleBookmark) {
                 Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
-                    .foregroundColor(isBookmarked ? 
-                                    ElementColors.colorForElement(element) : 
-                                    .secondary)
+                    .foregroundColor(isBookmarked ?
+                        ElementColors.colorForElement(element) :
+                        .secondary)
             }
             .buttonStyle(.plain)
         }
@@ -54,7 +54,7 @@ struct ElementRowView: View {
 #Preview {
     ElementRowView(
         element: ElementData(
-            name: "Hydrogen", 
+            name: "Hydrogen",
             appearance: "Gas",
             atomic_mass: 1.008,
             boil: 20.271,
